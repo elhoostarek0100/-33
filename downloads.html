@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>الملفات المتاحة للتحميل</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h2>📁 الملفات المتاحة للتحميل</h2>
+    <ul id="fileList"></ul>
+  </main>
+
+  <script>
+    fetch('file_list.json')
+      .then(response => response.json())
+      .then(files => {
+        const list = document.getElementById('fileList');
+        if (files.length === 0) {
+          list.innerHTML = "<li>لا توجد ملفات متاحة حاليا</li>";
+          return;
+        }
+
+        files.forEach(file => {
+          const li = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = 'uploads/' + file;
+          link.textContent = file;
+          link.download = file;
+          li.appendChild(link);
+          list.appendChild(li);
+        });
+      })
+      .catch(() => {
+        document.getElementById('fileList').innerHTML = "<li>تعذر تحميل الملفات</li>";
+      });
+  </script>
+</body>
+</html>

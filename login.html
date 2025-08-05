@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>تسجيل دخول الطلاب - الجندي التعليمية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h2>تسجيل دخول</h2>
+    <form id="loginForm">
+      <label>اسم المستخدم:
+        <input type="text" name="username" required />
+      </label>
+      <button type="submit">دخول</button>
+    </form>
+    <p id="message"></p>
+  </main>
+
+  <script>
+    let users = JSON.parse(localStorage.getItem("users") || '[]');
+
+    document.getElementById('loginForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const username = e.target.username.value.trim();
+      const user = users.find(u => u.username === username);
+
+      if(!user){
+        document.getElementById('message').textContent = "❌ المستخدم غير موجود.";
+        return;
+      }
+      if(user.status === "pending"){
+        document.getElementById('message').textContent = "❌ حسابك قيد الانتظار، انتظر قبول الأدمن.";
+        return;
+      }
+      if(user.status === "banned"){
+        document.getElementById('message').textContent = "❌ تم حظرك من المنصة.";
+        return;
+      }
+
+      localStorage.setItem('loggedInUser', JSON.stringify(user));
+      window.location.href = "downloads.html";
+    });
+  </script>
+</body>
+</html>

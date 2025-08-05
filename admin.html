@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>لوحة تحكم الأدمن</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 1.5rem;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 0.7rem;
+      text-align: center;
+    }
+    th {
+      background-color: #007bff;
+      color: white;
+    }
+    button {
+      margin: 0 0.3rem;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      color: white;
+    }
+    .accept { background-color: #28a745; }
+    .ban { background-color: #dc3545; }
+    .delete { background-color: #6c757d; }
+  </style>
+</head>
+<body>
+  <main>
+    <h2>طلبات التسجيل</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>اسم الطالب</th>
+          <th>اسم الأب</th>
+          <th>اليوزر</th>
+          <th>نوع التسجيل</th>
+          <th>الحالة</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody id="requestsBody">
+        <tr><td colspan="6">جاري تحميل البيانات...</td></tr>
+      </tbody>
+    </table>
+
+    <h2>رفع الملفات</h2>
+    <form action="upload.php" method="post" enctype="multipart/form-data" id="uploadForm">
+      <label>اختر ملف (صور، فيديو، PDF، DOCX):
+        <input type="file" name="file" required />
+      </label>
+      <button type="submit">رفع</button>
+    </form>
+
+  </main>
+
+  <script>
+    // تحقق دخول الأدمن
+    if(localStorage.getItem('isAdmin') !== 'true'){
+      alert("غير مسموح بالدخول! رجاء تسجيل الدخول كأدمن.");
+      window.location.href = "admin_login.html";
+    }
+
+    // تحميل بيانات المستخدمين من localStorage
+    let users = JSON.parse(localStorage.getItem('users') || '[]');
+
+    function renderUsers(){
+      const tbody = document.getElementById('requestsBody');
+      tbody.innerHTML = '';
+      if(users.length === 0){
+        tbody.innerHTML = `<tr><td colspan="6">لا توجد طلبات تسجيل حالياً.</td></tr>`;
+        return;
+      }
+      users.forEach((u, idx) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${u.studentName}</td>
+            <td>${u.fatherName}</td>
+            <td>${u.username}</td>
+            <td>${u.userType.toUpperCase()}</td>
+            <td>${u.status}</td>
+            <td>
+              ${u.status === 'pending' ? `<button class="accept" data-index="${idx}">قبول</button>` : ''}
+              ${u.status !== 'banned' ? `<button class="ban" data-index="${idx}">حظر</button>` : ''}
+              <button class="delete" data-index="${idx}">حذف</button>
+            </td>
+          </tr>
+        `;
+      });
+      addEventListeners();
+    }
+
+    function addEventListeners(){
+      document.querySelectorAll('.accept').forEach(btn => {
+        btn.onclick = e => {
+          const idx = e.target.getAttribute('data-index');
+          users[idx].status = 'accepted';
+          localStorage.setItem('users', JSON.stringify(users));
+          renderUsers();
+        };
+      });
+      document.querySelectorAll('.ban').forEach(btn => {
+        btn.onclick = e => {
+          const idx = e.target.getAttribute('data-index');
+          users[idx].status = 'banned';
+          localStorage.setItem('users', JSON.stringify(users));
+          renderUsers();
+        };
+      });
+      document.querySelectorAll('.delete').forEach(btn => {
+        btn.onclick = e => {
+          const idx = e.target.getAttribute('data-index');
+          users.splice(idx, 1);
+          localStorage.setItem('users', JSON.stringify(users));
+          renderUsers();
+        };
+      });
+    }
+
+    renderUsers();
+
+    // رفع الملفات (form submit)
+    document.getElementById('uploadForm').onsubmit = function(e){
+      e.preventDefault();
+      const formData = new FormData(this);
+      fetch('upload.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(res => res.text())
+      .then(data => {
+        alert(data);
+      })
+      .catch(() => alert("حدث خطأ أثناء رفع الملف."));
+    };
+  </script>
+</body>
+</html>

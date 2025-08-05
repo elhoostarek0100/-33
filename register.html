@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>تسجيل الطلاب - الجندي التعليمية</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h2>تسجيل جديد</h2>
+    <form id="registerForm">
+      <label>اسم الطالب:
+        <input type="text" name="studentName" required />
+      </label>
+      <label>اسم الأب:
+        <input type="text" name="fatherName" required />
+      </label>
+      <label>نوع التسجيل:
+        <select name="userType" required>
+          <option value="general">عادي</option>
+          <option value="vip">VIP</option>
+        </select>
+      </label>
+      <label>يوزر VIP (إذا كنت VIP أدخل الرقم الخاص):
+        <input type="text" name="vipCode" placeholder="0001000" />
+      </label>
+      <button type="submit">تسجيل</button>
+    </form>
+    <p id="message"></p>
+  </main>
+
+  <script>
+    const vipCorrectCode = "0001000";
+    let users = [];
+
+    if(localStorage.getItem("users")){
+      users = JSON.parse(localStorage.getItem("users"));
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const form = e.target;
+      const studentName = form.studentName.value.trim();
+      const fatherName = form.fatherName.value.trim();
+      const userType = form.userType.value;
+      const vipCode = form.vipCode.value.trim();
+
+      if(userType === "vip" && vipCode !== vipCorrectCode){
+        document.getElementById('message').textContent = "❌ كود VIP غير صحيح!";
+        return;
+      }
+
+      const username = studentName.toLowerCase().replace(/\s+/g, '') + "_" + fatherName.toLowerCase().replace(/\s+/g, '');
+
+      if(users.find(u => u.username === username)){
+        document.getElementById('message').textContent = "❌ هذا المستخدم مسجل بالفعل.";
+        return;
+      }
+
+      users.push({
+        username,
+        studentName,
+        fatherName,
+        userType,
+        vipCode,
+        status: "pending"
+      });
+
+      localStorage.setItem("users", JSON.stringify(users));
+      document.getElementById('message').textContent = "✅ تم إرسال طلب التسجيل، بانتظار قبول الأدمن.";
+      form.reset();
+    });
+  </script>
+</body>
+</html>
